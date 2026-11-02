@@ -1,0 +1,180 @@
+% =====================================================================
+% SocialMaster - সদস্য প্রতিবেদন: হালিমা আফরোজ বর্ণা
+% Overleaf-এ চালানোর নিয়ম:
+%   1. এই ফাইলের শুরু (\documentclass) থেকে শেষ (\end{document}) পর্যন্ত পুরোটাই কপি করুন।
+%   2. Overleaf-এ বাম দিকে Menu > Compiler > XeLaTeX সিলেক্ট করুন।
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\babelprovide[import,main,onchar=ids fonts]{bengali}
+\babelprovide[onchar=ids fonts]{english}
+\babelfont{rm}{Noto Serif}
+\babelfont[bengali]{rm}[Script=Bengali]{Noto Serif Bengali}
+\babelfont{tt}{Latin Modern Mono}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{longtable,booktabs,array,enumitem,xcolor,url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\parskip}{4pt}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\definecolor{head}{HTML}{4F46E5}
+\newcommand{\sect}[1]{\section{\textcolor{head}{#1}}}
+
+\title{\textbf{SocialMaster প্রজেক্ট\\ ড্যাশবোর্ড, প্রোফাইল ও অ্যানালিটিক্স অংশের প্রতিবেদন}}
+\author{হালিমা আফরোজ বর্ণা\\ \small GitHub ইমেইল: halimaafroz664@gmail.com}
+\date{১ ডিসেম্বর ২০২৬}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\sect{প্রজেক্ট পরিচিতি}
+\textbf{SocialMaster} একটি সোশ্যাল মিডিয়া ম্যানেজমেন্ট ও শিডিউলিং ওয়েব অ্যাপ্লিকেশন। ব্যবহারকারী একটি ড্যাশবোর্ড থেকে পোস্ট তৈরি করতে, নির্দিষ্ট সময়ে প্রকাশের জন্য শিডিউল করতে এবং Facebook ও LinkedIn-এ প্রকাশ করতে পারেন। প্রকল্পের প্রযুক্তি:
+\begin{itemize}[noitemsep]
+  \item \textbf{ফ্রন্টএন্ড:} React (Vite), Tailwind CSS, Recharts (চার্ট)।
+  \item \textbf{ব্যাকএন্ড:} Python FastAPI, APScheduler।
+  \item \textbf{ডাটাবেস ও অথ:} Google Firebase (Authentication ও Firestore)।
+  \item \textbf{ডিপ্লয়:} Firebase Hosting (ফ্রন্টএন্ড), Railway (ব্যাকএন্ড কনফিগ)।
+\end{itemize}
+প্রকল্পে মোট ৫টি পেজ আছে: ড্যাশবোর্ড, পোস্ট তৈরি, শিডিউলার, প্রোফাইল এবং সেটিংস ও অ্যাকাউন্ট। চার সদস্যের মধ্যে কাজ ভাগ করা হয়েছে। আমার (হালিমা) দায়িত্বে আছে \textbf{ড্যাশবোর্ড পেজ}, \textbf{প্রোফাইল পেজ} এবং \textbf{অ্যানালিটিক্স API}।
+
+\sect{মডিউল ও ফাইল ম্যাপ (একনজরে)}
+নিচের ছকে আমার অংশের প্রতিটি মডিউল কোন ফাইলে আছে এবং সেখানে কোন ফাংশন বা রুট কী কাজ করে তা দেওয়া হলো, যাতে কোড দেখলেই পুরো কাঠামো বোঝা যায়।
+
+\subsection{আমার নিজস্ব মডিউল ও ফাইলসমূহ}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{মডিউল} & \textbf{ফাইল পাথ} & \textbf{মূল অংশ / ফাংশন} & \textbf{কী কাজ করে}\\ \midrule
+\endhead
+ড্যাশবোর্ড UI & \code{src/pages/\allowbreak Dashboard.jsx} & \code{StatCard}, \code{Dashboard}, \code{formatTime}, \code{BarChart}, \code{PieChart} & পরিসংখ্যান কার্ড, এনগেজমেন্ট সারি, বার ও পাই চার্ট, সংযোগ অবস্থা\\
+প্রোফাইল UI & \code{src/pages/\allowbreak ProfileView.jsx} & \code{ProfileView}, \code{getAge}, \code{fileToBase64}, \code{InputField} & নাম, ফোন, জন্মতারিখ ও Base64 ছবি প্রিভিউ ও সংরক্ষণ\\
+অ্যানালিটিক্স API & \code{backend/api/\allowbreak analytics.py} & \code{get\_current\_user}, \code{calc\_change}, \code{/summary}, \code{/engagement} & পোস্ট পরিসংখ্যান, সাপ্তাহিক বৃদ্ধি \% ও Facebook Graph API ইনসাইট\\
+প্রোফাইল API & \code{backend/api/\allowbreak connection\_routes.py} & \code{get\_user\_profile}, \code{update\_user\_\allowbreak profile} & Firestore থেকে প্রোফাইল তথ্য আনা (\code{GET}) ও আপডেট (\code{PUT})\\
+ইউনিট টেস্ট & \code{tests/Halima/\allowbreak test\_analytics.py} & \code{TestGrowth\allowbreak Calculation}, \code{TestAuthHeader} & বৃদ্ধি \% ও অথ হেডার যাচাই (৪টি পাসড টেস্ট)\\
+\bottomrule
+\end{longtable}
+
+\subsection{পুরো প্রজেক্টে অন্য মডিউলের সাথে সম্পর্ক}
+\begin{longtable}{p{3.4cm} p{5.2cm} p{3.2cm} p{3.2cm}}
+\toprule
+\textbf{মডিউল} & \textbf{মূল ফাইল} & \textbf{দায়িত্বপ্রাপ্ত} & \textbf{আমার অংশের সাথে যোগসূত্র}\\ \midrule
+\endhead
+ড্যাশবোর্ড ও প্রোফাইল & \code{Dashboard.jsx}, \code{ProfileView.jsx}, \code{analytics.py} & হালিমা (আমি) & মূল অ্যানালিটিক্স ও প্রোফাইল\\
+পোস্ট তৈরি ও প্রকাশ & \code{PostCreator.jsx}, \code{posts.py}, \code{facebook.py}, \code{linkedin.py} & ফাতেমা শেখ & প্রকাশিত পোস্টের সংখ্যা ড্যাশবোর্ডে আসে\\
+শিডিউলার ও ওয়ার্কার & \code{CalendarView.jsx}, \code{scheduler.py}, \code{post\_tasks.py} & মাহিনুর রহমান & শিডিউলড/ব্যর্থ পোস্টের হিসাব ড্যাশবোর্ডে আসে\\
+অথ, সেটিংস ও ডিপ্লয় & \code{AuthView.jsx}, \code{SettingsView.jsx}, \code{App.jsx}, \code{login\_routes.py} & মো. মেহেদী হাসান & JWT টোকেন ও Facebook/LinkedIn সংযোগ দেয়\\
+\bottomrule
+\end{longtable}
+
+\sect{এখন পর্যন্ত সম্পন্ন কাজ (শুরু থেকে)}
+
+\subsection{ড্যাশবোর্ড পেজ (Dashboard.jsx)}
+ড্যাশবোর্ড হলো ব্যবহারকারী লগইন করার পর প্রথম যে পেজ দেখেন। এখানে একনজরে পোস্ট ও এনগেজমেন্টের অবস্থা দেখা যায়।
+
+\paragraph{ডেটা লোড হওয়ার ধাপ।} পেজ খুললে \code{useEffect}-এর মাধ্যমে একসাথে তিনটি API কল হয়। ব্যবহারকারীর লগইন টোকেন \code{localStorage}-এর \code{sm\_token} থেকে নিয়ে \code{Authorization: Bearer} হেডারে পাঠানো হয়:
+\begin{enumerate}[noitemsep]
+  \item \code{/api/analytics/summary}: মোট পোস্ট, শিডিউলড, প্রকাশিত ও ব্যর্থ পোস্টের সংখ্যা এবং সাপ্তাহিক বৃদ্ধির হার।
+  \item \code{/api/analytics/engagement}: Facebook পেজের ফলোয়ার, লাইক, কমেন্ট, শেয়ার ও এনগেজমেন্ট রেট।
+  \item \code{/api/auth/user/connections}: কোন কোন প্ল্যাটফর্ম সংযুক্ত আছে।
+\end{enumerate}
+প্রতিটি API-র জন্য আলাদা \code{loading} স্টেট আছে (\code{loadingSummary}, \code{loadingEngagement}, \code{loadingConn}), তাই ডেটা আসা পর্যন্ত কার্ডে লোডিং অবস্থা দেখায়।
+
+\paragraph{পেজের উপাদান।}
+\begin{itemize}[noitemsep]
+  \item \textbf{StatCard কম্পোনেন্ট:} শিরোনাম, মান, আগের সপ্তাহের তুলনায় পরিবর্তনের শতাংশ (বৃদ্ধি/হ্রাস), আইকন ও রং নিয়ে একটি পুনর্ব্যবহারযোগ্য কার্ড।
+  \item \textbf{এনগেজমেন্ট সারি:} Followers, Likes, Comments, Shares ও Eng.\ Rate। Facebook সংযুক্ত না থাকলে মানের জায়গায় ``---'' দেখায়, ফলে ভুল সংখ্যা দেখানো হয় না।
+  \item \textbf{চার্ট:} Recharts লাইব্রেরি দিয়ে একটি \code{BarChart} ও একটি \code{PieChart}।
+  \item \textbf{প্ল্যাটফর্ম মেটাডেটা:} প্রতিটি প্ল্যাটফর্মের আইকন, রং ও নাম একটি অবজেক্টে রাখা হয়েছে।
+  \item \textbf{রিফ্রেশ বোতাম:} হাতে ডেটা নতুন করে আনা যায়, ও ``সর্বশেষ আপডেট'' সময় (\code{lastUpdated}) দেখায়।
+  \item \textbf{সময় ফরম্যাট:} \code{formatTime} ফাংশন পোস্টের সময় পাঠযোগ্য আকারে দেখায়।
+  \item \textbf{প্রপস:} \code{App.jsx} থেকে \code{realtimeStats}, \code{scheduledPosts} ও \code{postHistory} প্রপস হিসেবে আসে।
+\end{itemize}
+
+\subsection{অ্যানালিটিক্স API (analytics.py)}
+এই ফাইলে FastAPI রাউটার (\code{prefix="/analytics"}) আছে, যা মূল অ্যাপে \code{/api} প্রিফিক্সের সাথে যুক্ত। সব endpoint-এ লগইন বাধ্যতামূলক।
+
+\paragraph{অথেনটিকেশন সহায়ক (\code{get\_current\_user}).} \code{Authorization} হেডার পড়ে। ধাপ: (ক) হেডার না থাকলে ৪০১; (খ) স্কিম ``Bearer'' না হলে ৪০১ ``Invalid token format''; (গ) JWT ডিকোড করে \code{uid} বের করা; (ঘ) টোকেন ভুল বা মেয়াদোত্তীর্ণ হলে ৪০১।
+
+\paragraph{বৃদ্ধির হার হিসাব (\code{calc\_change}).}
+\[
+\text{পরিবর্তন \%} = \frac{\text{বর্তমান} - \text{আগের}}{\text{আগের}} \times 100
+\]
+বিশেষ নিয়ম: আগের সপ্তাহে শূন্য ও এই সপ্তাহে শূন্য হলে \(0.0\); আগের সপ্তাহে শূন্য ও এই সপ্তাহে কিছু থাকলে \(100.0\)। ফলাফল এক দশমিক স্থানে গোল করা হয়।
+
+\paragraph{GET \code{/api/analytics/summary}.} Firestore-এর \code{posts} কালেকশন থেকে ব্যবহারকারীর সব পোস্ট এনে গণনা করে:
+\begin{itemize}[noitemsep]
+  \item মোট পোস্ট, \code{scheduled}, \code{published} (\code{immediate} ও \code{published} স্ট্যাটাস ধরে), \code{failed}।
+  \item \code{created\_at} ফিল্ড তিন ধরনের হতে পারে (Firestore Timestamp, Unix সংখ্যা, ISO স্ট্রিং)। কোডটি তিনটিই সামলায়।
+  \item শেষ ৭ দিন বনাম তার আগের ৭ দিন ভাগ করে \code{scheduled\_change} ও \code{published\_change} বের করে।
+\end{itemize}
+
+\paragraph{GET \code{/api/analytics/engagement}.} Facebook Graph API (সংস্করণ v17.0) থেকে পেজ ইনসাইট আনে। ব্যবহৃত মেট্রিক: \code{page\_fans}, \code{page\_post\_engagements}, \code{page\_actions\_post\_reactions\_like\_total}, \code{page\_engaged\_users}, \code{page\_views\_total}। এছাড়া গত ৭ দিনের প্রতিটি পোস্টের কমেন্ট ও শেয়ার সংখ্যা যোগ করা হয়।
+
+\subsection{প্রোফাইল পেজ (ProfileView.jsx)}
+\begin{itemize}[noitemsep]
+  \item \textbf{ফর্ম ফিল্ড:} নাম, ইমেইল (শুধু পড়া যায়, বদলানো যায় না), ফোন, জন্মতারিখ ও প্রোফাইল ছবি।
+  \item \textbf{বয়স গণনা:} \code{getAge} ফাংশন জন্মতারিখ থেকে বর্তমান বয়স বের করে।
+  \item \textbf{ছবি আপলোড:} নির্বাচিত ফাইল \code{fileToBase64} দিয়ে Base64-এ রূপান্তর হয় এবং সঙ্গে সঙ্গে প্রিভিউ দেখায়।
+  \item \textbf{ডেটা লোড:} \code{GET /api/auth/user/profile} থেকে বর্তমান তথ্য আনে।
+  \item \textbf{সংরক্ষণ:} প্রথমে Firebase-এ প্রোফাইল আপডেট, তারপর \code{PUT /api/auth/user/profile}-এ ব্যাকএন্ডে সিঙ্ক করে। সফল বা ব্যর্থ হলে সংশ্লিষ্ট বার্তা (\code{successMsg}/\code{errorMsg}) দেখায়, ও সংরক্ষণের সময় \code{saving} স্টেট বোতাম নিষ্ক্রিয় রাখে।
+\end{itemize}
+
+\sect{ডেটা প্রবাহ}
+\begin{enumerate}[noitemsep]
+  \item ব্যবহারকারী লগইন করলে টোকেন \code{localStorage}-এ জমা হয়।
+  \item ড্যাশবোর্ড খুললে তিনটি API একসাথে চলে।
+  \item \code{analytics.py} Firestore ও Facebook Graph API থেকে ডেটা সংগ্রহ করে JSON ফেরত দেয়।
+  \item React স্টেটে ডেটা বসে কার্ড ও চার্ট আঁকা হয়।
+\end{enumerate}
+
+\sect{ইউনিট টেস্ট}
+GeeksforGeeks-এর ``How to do Unit Testing'' গাইড অনুসরণ করা হয়েছে: ইউনিট চিহ্নিত করা, টেস্ট কেস ছক করা, \code{unittest} দিয়ে লেখা, চালানো। প্রতিটি টেস্ট AAA (Arrange, Act, Assert) প্যাটার্নে লেখা। ফাইল: \code{tests/Halima/test\_analytics.py}।
+
+\begin{longtable}{p{0.8cm} p{5.6cm} p{3.6cm} p{4.5cm}}
+\toprule
+\textbf{\#} & \textbf{টেস্ট কেস} & \textbf{ইনপুট} & \textbf{প্রত্যাশিত ফল}\\ \midrule
+\endhead
+১ & দুই সপ্তাহেই কোনো কাজ নেই & বর্তমান=0, আগের=0 & \(0.0\)\\
+২ & আগের সপ্তাহে শূন্য, এখন নতুন কাজ (সীমান্ত) & বর্তমান=5, আগের=0 & \(100.0\)\\
+৩ & কাজ কমেছে & বর্তমান=5, আগের=10 & \(-50.0\)\\
+৪ & অবৈধ অথ হেডার (Bearer নয়) & ``Basic abc123'' & HTTP ৪০১ ত্রুটি\\
+\bottomrule
+\end{longtable}
+চালানোর কমান্ড:
+\begin{verbatim}
+python -m unittest tests.Halima.test_analytics -v
+\end{verbatim}
+ফলাফল: ৪টির সবকটি পাস করেছে।
+
+\sect{Jira ট্র্যাকিং}
+Jira প্রজেক্ট: \url{https://social-master-web-app.atlassian.net} (কী: SCRUM)। Epic: \textbf{E1 Dashboard and Analytics}।
+\begin{longtable}{p{2.2cm} p{8cm} p{1.5cm} p{2.5cm}}
+\toprule
+\textbf{ইস্যু} & \textbf{কাজ} & \textbf{SP} & \textbf{অবস্থা}\\ \midrule
+\endhead
+SCRUM-11 & Dashboard stats and growth \% & 3 & সম্পন্ন\\
+SCRUM-12 & Facebook Page engagement analytics & 5 & সম্পন্ন\\
+SCRUM-13 & Profile view and edit & 3 & সম্পন্ন\\
+SCRUM-35 & Remove dead files and write README & 2 & বাকি (Sprint 1)\\
+SCRUM-36 & Profile photo upload & 3 & বাকি (Sprint 1)\\
+SCRUM-37 & LinkedIn analytics & 5 & বাকি (Sprint 1)\\
+SCRUM-48 & Analytics CSV/Excel export & 5 & বাকি (Sprint 2)\\
+SCRUM-49 & Tests: Dashboard and Profile & 5 & বাকি (Sprint 2)\\
+\bottomrule
+\end{longtable}
+সম্পন্ন কাজ: ১১ স্টোরি পয়েন্ট; বাকি: ২০ স্টোরি পয়েন্ট; মোট ৩১ (প্রায় ৩৫\% সম্পন্ন)।
+
+\sect{সীমাবদ্ধতা ও বাকি কাজ}
+\begin{itemize}[noitemsep]
+  \item এনগেজমেন্ট ও ইনসাইট এখন শুধু Facebook-এর জন্য; LinkedIn অ্যানালিটিক্স বাকি।
+  \item ড্যাশবোর্ডে API ঠিকানা \code{http://127.0.0.1:8000} সরাসরি লেখা; ডিপ্লয়ের জন্য এনভায়রনমেন্ট ভেরিয়েবলে সরাতে হবে।
+  \item অ্যানালিটিক্স CSV/Excel এক্সপোর্ট এখনো তৈরি হয়নি।
+  \item প্রোফাইল ছবি এখন Base64 আকারে যায়; আলাদা ফাইল আপলোড (Storage) যোগ করা বাকি।
+  \item প্রকল্পে ব্যবহৃত না হওয়া পুরনো ফাইল (\code{aa.jsx}, \code{a.jsx}, \code{LoginForm.jsx}, \code{SignupForm.jsx}, \code{PostForm.jsx}) মুছে README লেখা বাকি।
+\end{itemize}
+
+\sect{উপসংহার}
+ড্যাশবোর্ড, প্রোফাইল ও অ্যানালিটিক্স API-র মূল কাজ সম্পন্ন হয়েছে এবং ৪টি ইউনিট টেস্ট সফলভাবে পাস করেছে। বাকি কাজের মধ্যে LinkedIn অ্যানালিটিক্স, এক্সপোর্ট, ছবি আপলোড ও কোড পরিষ্কার করা পরিকল্পিত আছে।
+\end{document}
