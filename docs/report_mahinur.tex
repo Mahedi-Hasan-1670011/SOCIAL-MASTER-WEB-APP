@@ -1,0 +1,173 @@
+% =====================================================================
+% SocialMaster - সদস্য প্রতিবেদন: মাহিনুর রহমান (Mahinur Rahman)
+% Overleaf-এ চালানোর নিয়ম:
+%   1. এই ফাইলের শুরু (\documentclass) থেকে শেষ (\end{document}) পর্যন্ত পুরোটাই কপি করুন।
+%   2. Overleaf-এ বাম দিকে Menu > Compiler > XeLaTeX সিলেক্ট করুন।
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\babelprovide[import,main,onchar=ids fonts]{bengali}
+\babelprovide[onchar=ids fonts]{english}
+\babelfont{rm}{Noto Serif}
+\babelfont[bengali]{rm}[Script=Bengali]{Noto Serif Bengali}
+\babelfont{tt}{Latin Modern Mono}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{longtable,booktabs,array,enumitem,xcolor,url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\parskip}{4pt}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\definecolor{head}{HTML}{4F46E5}
+\newcommand{\sect}[1]{\section{\textcolor{head}{#1}}}
+
+\title{\textbf{SocialMaster প্রজেক্ট\\ শিডিউলার, ক্যালেন্ডার ও ব্যাকগ্রাউন্ড জব অংশের প্রতিবেদন}}
+\author{মাহিনুর রহমান (Mahinur Rahman)\\ \small GitHub ইমেইল: mahinurrahman831@gmail.com}
+\date{১ ডিসেম্বর ২০২৬}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\sect{প্রজেক্ট পরিচিতি}
+\textbf{SocialMaster} একটি সোশ্যাল মিডিয়া ম্যানেজমেন্ট ও শিডিউলিং ওয়েব অ্যাপ্লিকেশন। ব্যবহারকারীরা আগেই পোস্ট লিখে নির্দিষ্ট সময় ঠিক করে রাখতে পারেন এবং অ্যাপ নিজেই সময় হলে Facebook ও LinkedIn-এ পোস্ট প্রকাশ করে দেয়।
+\begin{itemize}[noitemsep]
+  \item \textbf{ফ্রন্টএন্ড:} React (Vite), Tailwind CSS, Recharts।
+  \item \textbf{ব্যাকএন্ড:} Python FastAPI, APScheduler।
+  \item \textbf{ডাটাবেস:} Google Firebase Firestore।
+\end{itemize}
+আমার (মাহিনুর) দায়িত্বে আছে \textbf{শিডিউলার/ক্যালেন্ডার পেজ}, \textbf{শিডিউলার ও লগ API} এবং \textbf{স্বয়ংক্রিয় ব্যাকগ্রাউন্ড পাবলিশিং ওয়ার্কার}।
+
+\sect{মডিউল ও ফাইল ম্যাপ (একনজরে)}
+নিচের ছকে আমার অংশের প্রতিটি মডিউল কোন ফাইলে আছে এবং সেখানে কোন ফাংশন বা রুট কী কাজ করে তা দেওয়া হলো।
+
+\subsection{আমার নিজস্ব মডিউল ও ফাইলসমূহ}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{মডিউল} & \textbf{ফাইল পাথ} & \textbf{মূল অংশ / ফাংশন} & \textbf{কী কাজ করে}\\ \midrule
+\endhead
+ক্যালেন্ডার UI & \code{src/pages/\allowbreak CalendarView.jsx} & \code{CalendarView}, \code{fetchLogs}, \code{handleDelete}, \code{BarChart} & মাসিক ক্যালেন্ডার, স্ট্যাটাস চার্ট, পোস্ট টেবিল ও লগ মডাল\\
+শিডিউলার API & \code{backend/api/\allowbreak scheduler.py} & \code{parse\_schedule\_\allowbreak dt\_bd}, \code{/add}, \code{/my-scheduled}, \code{/update}, \code{/delete}, \code{/due} & বাংলাদেশ সময় $\rightarrow$ UTC রূপান্তর ও শিডিউল CRUD\\
+লগ API & \code{backend/api/\allowbreak logs.py} & \code{get\_post\_logs} (\code{/api/logs/\{post\_id\}}) & প্রতিটি পোস্টের ইভেন্ট লগ (queued, processing, failed/published)\\
+ব্যাকগ্রাউন্ড ওয়ার্কার & \code{backend/services/\allowbreak post\_tasks.py} & \code{check\_scheduled\_\allowbreak posts}, \code{publish\_post\_task}, \code{\_did\_post\_any} & প্রতি ১ মিনিটে সময় হওয়া পোস্ট খুঁজে প্রকাশ করা\\
+সেলারি/রানার & \code{backend/services/\allowbreak celery\_worker.py}, \code{scheduler/run.py} & ওয়ার্কার এন্ট্রি ফাইল & বিকল্প শিডিউলার/ওয়ার্কার সেটআপ\\
+ইউনিট টেস্ট & \code{tests/Mahinur/\allowbreak test\_scheduler.py} & \code{TestScheduleTime\allowbreak Parsing}, \code{TestPublishResult} & সময় রূপান্তর, ৪০০ ত্রুটি ও ফলাফল যাচাই (৪টি পাসড)\\
+\bottomrule
+\end{longtable}
+
+\subsection{পুরো প্রজেক্টে অন্য মডিউলের সাথে সম্পর্ক}
+\begin{longtable}{p{3.4cm} p{5.2cm} p{3.2cm} p{3.2cm}}
+\toprule
+\textbf{মডিউল} & \textbf{মূল ফাইল} & \textbf{দায়িত্বপ্রাপ্ত} & \textbf{আমার অংশের সাথে যোগসূত্র}\\ \midrule
+\endhead
+শিডিউলার ও ওয়ার্কার & \code{CalendarView.jsx}, \code{scheduler.py}, \code{post\_tasks.py} & মাহিনুর (আমি) & শিডিউল ব্যবস্থাপনা ও অটো-পাবলিশ\\
+পোস্ট তৈরি ও প্রকাশ & \code{PostCreator.jsx}, \code{posts.py}, \code{social\_poster.py} & ফাতেমা শেখ & \code{PostCreator} থেকে শিডিউল আসে, ওয়ার্কার \code{SocialPoster} ডাকে\\
+ড্যাশবোর্ড ও প্রোফাইল & \code{Dashboard.jsx}, \code{ProfileView.jsx}, \code{analytics.py} & হালিমা আফরোজ বর্ণা & শিডিউলড ও প্রকাশিত পোস্টের সংখ্যা ড্যাশবোর্ডে দেখায়\\
+অথ, সেটিংস ও ডিপ্লয় & \code{main.py}, \code{AuthView.jsx}, \code{SettingsView.jsx} & মো. মেহেদী হাসান & \code{main.py}-তে APScheduler চালু করে ও টোকেন দেয়\\
+\bottomrule
+\end{longtable}
+
+\sect{এখন পর্যন্ত সম্পন্ন কাজ (শুরু থেকে)}
+
+\subsection{ক্যালেন্ডার ও শিডিউলার পেজ (CalendarView.jsx)}
+\begin{itemize}[noitemsep]
+  \item \textbf{মাসিক ক্যালেন্ডার গ্রিড:} আগের/পরের মাসে যাওয়া যায় (\code{prevMonth}, \code{nextMonth}), যেসব দিনে পোস্ট আছে তা চিহ্নিত থাকে (\code{hasPostOnDay}), কোনো তারিখে ক্লিক করলে শুধু ওই দিনের শিডিউলড পোস্ট ফিল্টার করে দেখায় (\code{selectedDay})।
+  \item \textbf{স্ট্যাটাস ওভারভিউ চার্ট:} Recharts-এর \code{BarChart} দিয়ে \code{Published} (সবুজ), \code{Scheduled} (নীল) ও \code{Failed} (লাল) পোস্টের সংখ্যা দেখায়।
+  \item \textbf{পোস্ট হিস্ট্রি ও লগ টেবিল:} প্রতিটি পোস্টের ID, প্ল্যাটফর্ম, স্ট্যাটাস, শিডিউল সময় ও এনগেজমেন্ট দেখা যায়।
+  \item \textbf{লগ মডাল:} ``View Logs'' বোতামে ক্লিক করলে \code{GET /api/logs/\{postId\}} কল করে পোস্টের পুরো ইতিহাস (queued, processing, published/failed) পপ-আপ মোডালে দেখায়।
+  \item \textbf{মুছে ফেলা:} \code{handleDelete} কনফার্মেশন নিয়ে শিডিউলড পোস্ট মুছে ফেলে।
+\end{itemize}
+
+\subsection{শিডিউলার API (scheduler.py)}
+রাউটারটি \code{/api/scheduler} প্রিফিক্সে চলে এবং সব ব্যবহারকারী-ভিত্তিক কাজে JWT যাচাই করে।
+\begin{longtable}{p{2cm} p{4.2cm} p{8.6cm}}
+\toprule
+\textbf{মেথড} & \textbf{পথ} & \textbf{কাজ}\\ \midrule
+\endhead
+POST & \code{/add} & নতুন শিডিউলড পোস্ট যোগ (ফর্ম-ডেটা)\\
+GET & \code{/my-scheduled} & লগইন করা ব্যবহারকারীর \code{scheduled} পোস্ট তালিকা\\
+PUT & \code{/update/\{post\_id\}} & শিডিউলড পোস্টের কনটেন্ট বা সময় বদলানো\\
+DELETE & \code{/delete/\{post\_id\}} & শিডিউলড পোস্ট মুছে ফেলা\\
+GET & \code{/due} & যেসব পোস্টের সময় হয়ে গেছে সেগুলোর তালিকা\\
+\bottomrule
+\end{longtable}
+
+\paragraph{বাংলাদেশ সময় থেকে UTC রূপান্তর (\code{parse\_schedule\_dt\_bd}).}
+\begin{itemize}[noitemsep]
+  \item ২৪-ঘণ্টা (\code{HH:MM}) এবং ১২-ঘণ্টা (\code{H:MM AM/PM}) --- দুই ফরম্যাটই গ্রহণ করে।
+  \item ভুল তারিখ বা সময় দিলে HTTP ৪০০ ত্রুটি দেয়।
+  \item \code{Asia/Dhaka} (UTC+6) সময়কে UTC-তে রূপান্তর করে Firestore-এ রাখে, এবং UI-তে দেখানোর জন্য ফরম্যাট করা লেবেল (\code{DD/MM/YYYY @ HH:MM AM/PM}) তৈরি করে।
+\end{itemize}
+
+\subsection{লগ API (logs.py)}
+\code{GET /api/logs/\{post\_id\}} প্রতিটি পোস্টের ভেতরের \code{logs} সাব-কালেকশন পড়ে। ব্যবহারকারী শুধু নিজের পোস্টের লগই দেখতে পারেন।
+
+\subsection{ব্যাকগ্রাউন্ড ওয়ার্কার (post\_tasks.py)}
+মূল অ্যাপের \code{main.py}-তে APScheduler প্রতি ১ মিনিট পরপর \code{check\_scheduled\_posts()} ফাংশন চালায়।
+\begin{enumerate}[noitemsep]
+  \item \code{status == "scheduled"} এমন পোস্টগুলো খুঁজে বের করে এবং \code{\_to\_utc\_dt} দিয়ে সময় বর্তমান UTC সময়ের সাথে মেলায়।
+  \item সময় হয়ে গেলে \code{publish\_post\_task(post\_id)} চালায়।
+  \item ডুপ্লিকেট প্রকাশ ঠেকাতে শুরুতেই স্ট্যাটাস \code{processing} করে ও লগে লিখে রাখে।
+  \item \code{\_build\_user\_tokens} দিয়ে ব্যবহারকারীর Facebook/LinkedIn টোকেন সাজায় এবং \code{SocialPoster} দিয়ে প্রকাশ করে।
+  \item \code{\_did\_post\_any} ও \code{\_extract\_posted\_to} ফলাফল পরীক্ষা করে স্ট্যাটাস \code{published} বা \code{failed} আপডেট করে ও লগ লেখে।
+\end{enumerate}
+
+\sect{ডেটা প্রবাহ}
+\begin{enumerate}[noitemsep]
+  \item ব্যবহারকারী তারিখ ও সময় দিলে \code{/api/scheduler/add} তা UTC-তে রূপান্তর করে Firestore-এ \code{scheduled} হিসেবে রাখে।
+  \item প্রতি ১ মিনিটে APScheduler \code{check\_scheduled\_posts()} চালায়।
+  \item সময় হলে \code{publish\_post\_task} পোস্ট প্রকাশ করে স্ট্যাটাস \code{published} বা \code{failed} করে।
+  \item ক্যালেন্ডার পেজ থেকে ব্যবহারকারী স্ট্যাটাস ও লগ দেখতে পারেন।
+\end{enumerate}
+
+\sect{ইউনিট টেস্ট}
+GeeksforGeeks-এর নিয়ম মেনে \code{tests/Mahinur/test\_scheduler.py} ফাইলে ৪টি ইউনিট টেস্ট লেখা হয়েছে।
+\begin{longtable}{p{0.8cm} p{4.4cm} p{4.2cm} p{5.1cm}}
+\toprule
+\textbf{\#} & \textbf{টেস্ট কেস} & \textbf{ইনপুট} & \textbf{প্রত্যাশিত ফল}\\ \midrule
+\endhead
+১ & ২৪-ঘণ্টা সময়, ঢাকা $\rightarrow$ UTC & \code{"2026-12-10", "10:00"} & UTC ০৪:০০ (ঢাকা UTC+6)\\
+২ & ১২-ঘণ্টা AM/PM সময় & \code{"2026-12-10", "05:50 PM"} & UTC ১১:৫০\\
+৩ & ভুল সময় (অবৈধ ইনপুট) & \code{"not-a-time"} & HTTP ৪০০ ত্রুটি\\
+৪ & প্রকাশ ফলাফল শনাক্তকরণ & \code{posted\_to} / \code{success} ডিক্ট & সফল হলে \code{True}, ব্যর্থ হলে \code{False}\\
+\bottomrule
+\end{longtable}
+\begin{verbatim}
+python -m unittest tests.Mahinur.test_scheduler -v
+\end{verbatim}
+ফলাফল: ৪টির সবকটি পাস করেছে।
+
+\sect{Jira ট্র্যাকিং}
+Epic: \textbf{E3 Scheduler and Background Jobs}।
+\begin{longtable}{p{2.2cm} p{8cm} p{1.5cm} p{2.5cm}}
+\toprule
+\textbf{ইস্যু} & \textbf{কাজ} & \textbf{SP} & \textbf{অবস্থা}\\ \midrule
+\endhead
+SCRUM-17 & Schedule, update and delete post & 5 & সম্পন্ন\\
+SCRUM-18 & Calendar view and status chart & 5 & সম্পন্ন\\
+SCRUM-19 & Per-post logs & 3 & সম্পন্ন\\
+SCRUM-20 & Due-post worker & 5 & সম্পন্ন\\
+SCRUM-32 & Fix calendar delete route & 2 & বাকি (Sprint 1)\\
+SCRUM-33 & Decide Celery or APScheduler, fix requirements.txt & 3 & বাকি (Sprint 1)\\
+SCRUM-34 & Store schedule time in UTC & 5 & বাকি (Sprint 1)\\
+SCRUM-44 & Failed post retry and notification & 5 & বাকি (Sprint 2)\\
+SCRUM-45 & Edit scheduled post UI & 3 & বাকি (Sprint 2)\\
+SCRUM-46 & Drafts and templates & 5 & বাকি (Sprint 2)\\
+SCRUM-47 & Tests: Scheduler & 5 & বাকি (Sprint 2)\\
+\bottomrule
+\end{longtable}
+সম্পন্ন: ১৮ স্টোরি পয়েন্ট; বাকি: ২৮।
+
+\sect{সীমাবদ্ধতা ও বাকি কাজ}
+\begin{itemize}[noitemsep]
+  \item \textbf{ডিলিট রুটে অমিল:} ফ্রন্টএন্ড \code{CalendarView.jsx}-এ \code{DELETE /api/scheduler/\{id\}} কল করা হয়, কিন্তু ব্যাকএন্ডে পথ হলো \code{/api/scheduler/delete/\{post\_id\}}। এটি ঠিক করা জরুরি (SCRUM-32)।
+  \item Edit বোতামে এখন শুধু \code{alert()} দেখায়; পূর্ণাঙ্গ এডিট ফর্ম/মডাল বাকি।
+  \item ব্যর্থ পোস্ট স্বয়ংক্রিয়ভাবে পুনরায় চেষ্টা (Retry) ও নোটিফিকেশন নেই।
+  \item \code{celery\_worker.py} থাকলেও \code{requirements.txt}-এ Celery নেই, APScheduler ব্যবহৃত হচ্ছে --- এ বিষয়ে চূড়ান্ত সিদ্ধান্ত ও পরিষ্কার করা বাকি।
+  \item ক্যালেন্ডারের ব্যাকএন্ড URL (\code{127.0.0.1:8000}) এনভায়রনমেন্ট ভেরিয়েবলে নিতে হবে।
+\end{itemize}
+
+\sect{উপসংহার}
+শিডিউলার, ক্যালেন্ডার, লগ ও স্বয়ংক্রিয় ব্যাকগ্রাউন্ড পাবলিশিং ওয়ার্কারের মূল কাঠামো সম্পন্ন এবং ৪টি ইউনিট টেস্ট পাস করেছে। ডিলিট রুট সংশোধন, এডিট UI এবং ব্যর্থ পোস্ট রিট্রাই পরবর্তী ধাপে সম্পন্ন করা হবে।
+\end{document}
