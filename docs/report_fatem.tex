@@ -1,0 +1,179 @@
+% =====================================================================
+% SocialMaster - সদস্য প্রতিবেদন: ফাতেমা শেখ (Fatem Seikh)
+% Overleaf-এ চালানোর নিয়ম:
+%   1. এই ফাইলের শুরু (\documentclass) থেকে শেষ (\end{document}) পর্যন্ত পুরোটাই কপি করুন।
+%   2. Overleaf-এ বাম দিকে Menu > Compiler > XeLaTeX সিলেক্ট করুন।
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\babelprovide[import,main,onchar=ids fonts]{bengali}
+\babelprovide[onchar=ids fonts]{english}
+\babelfont{rm}{Noto Serif}
+\babelfont[bengali]{rm}[Script=Bengali]{Noto Serif Bengali}
+\babelfont{tt}{Latin Modern Mono}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{longtable,booktabs,array,enumitem,xcolor,url}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\parskip}{4pt}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\definecolor{head}{HTML}{4F46E5}
+\newcommand{\sect}[1]{\section{\textcolor{head}{#1}}}
+
+\title{\textbf{SocialMaster প্রজেক্ট\\ পোস্ট তৈরি ও প্রকাশনা অংশের প্রতিবেদন}}
+\author{ফাতেমা শেখ (Fatem Seikh)\\ \small GitHub ইমেইল: fatema.fatemasheikh@gmail.com}
+\date{১ ডিসেম্বর ২০২৬}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\sect{প্রজেক্ট পরিচিতি}
+\textbf{SocialMaster} একটি সোশ্যাল মিডিয়া ম্যানেজমেন্ট ও শিডিউলিং ওয়েব অ্যাপ্লিকেশন। একটি ড্যাশবোর্ড থেকে পোস্ট তৈরি, শিডিউল ও Facebook এবং LinkedIn-এ প্রকাশ করা যায়।
+\begin{itemize}[noitemsep]
+  \item \textbf{ফ্রন্টএন্ড:} React (Vite), Tailwind CSS।
+  \item \textbf{ব্যাকএন্ড:} Python FastAPI, APScheduler।
+  \item \textbf{ডাটাবেস ও অথ:} Google Firebase (Authentication, Firestore)।
+  \item \textbf{ডিপ্লয়:} Firebase Hosting, Railway।
+\end{itemize}
+প্রকল্পের ৫টি পেজের মধ্যে আমার (ফাতেমা) দায়িত্বে আছে \textbf{পোস্ট তৈরি (Create Post) পেজ} এবং পোস্ট প্রকাশের পুরো ব্যাকএন্ড অংশ।
+
+\sect{মডিউল ও ফাইল ম্যাপ (একনজরে)}
+নিচের ছকে আমার অংশের প্রতিটি মডিউল কোন ফাইলে আছে এবং সেখানে কোন ফাংশন, ক্লাস বা রুট কী কাজ করে তা দেওয়া হলো।
+
+\subsection{আমার নিজস্ব মডিউল ও ফাইলসমূহ}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{4.2cm}}
+\toprule
+\textbf{মডিউল} & \textbf{ফাইল পাথ} & \textbf{মূল অংশ / ফাংশন} & \textbf{কী কাজ করে}\\ \midrule
+\endhead
+পোস্ট তৈরি UI & \code{src/pages/\allowbreak PostCreator.jsx} & \code{PostCreator}, \code{PLATFORMS}, \code{toYYYYMMDD} & কনটেন্ট, প্ল্যাটফর্ম ও অক্ষরসীমা যাচাই, ছবি প্রিভিউ, শিডিউল\\
+পোস্ট API & \code{backend/api/\allowbreak posts.py} & \code{/create}, \code{/my-posts}, \code{/\{post\_id\}} & পোস্ট তৈরি, তালিকা দেখা ও মুছে ফেলা\\
+সরাসরি প্রকাশ API & \code{backend/api/\allowbreak social\_post.py} & \code{publish\_\allowbreak social\_post} (\code{/publish}) & ফর্ম-ডেটা ও ছবিসহ তাৎক্ষণিক প্রকাশ\\
+একীভূত প্রকাশনা & \code{backend/services/\allowbreak unified\_post\_\allowbreak service.py}, \code{social\_poster.py} & \code{normalize\_\allowbreak platforms}, \code{publish\_to\_\allowbreak platforms}, \code{SocialPoster} & একাধিক প্ল্যাটফর্মে একসাথে প্রকাশ ও ফলাফল সংগ্রহ\\
+Facebook সার্ভিস & \code{backend/services/\allowbreak facebook.py} & \code{FacebookService} (\code{post\_text}, \code{post\_image}) & Graph API v17.0 দিয়ে পেজে টেক্সট ও ছবি পোস্ট\\
+LinkedIn সার্ভিস & \code{backend/services/\allowbreak linkedin.py} & \code{LinkedInService} (\code{post\_text}, \code{post\_image}) & UGC Posts API দিয়ে টেক্সট ও ৩-ধাপের ছবি পোস্ট\\
+ইউনিট টেস্ট & \code{tests/Fatem/\allowbreak test\_publishing.py} & \code{TestPlatform\allowbreak Normalization}, \code{TestPublishing}, \code{TestLinkedIn\allowbreak Service} & প্ল্যাটফর্ম নাম, ত্রুটি ও মক LinkedIn API টেস্ট (৪টি পাসড)\\
+\bottomrule
+\end{longtable}
+\textit{মন্তব্য:} \code{backend/services/instagram.py} ও \code{twitter.py} প্রকল্পে আছে, তবে বর্তমান পরিধির (Scope) বাইরে। শুধু Facebook ও LinkedIn নিয়ে কাজ করা হচ্ছে।
+
+\subsection{পুরো প্রজেক্টে অন্য মডিউলের সাথে সম্পর্ক}
+\begin{longtable}{p{3.4cm} p{5.2cm} p{3.2cm} p{3.2cm}}
+\toprule
+\textbf{মডিউল} & \textbf{মূল ফাইল} & \textbf{দায়িত্বপ্রাপ্ত} & \textbf{আমার অংশের সাথে যোগসূত্র}\\ \midrule
+\endhead
+পোস্ট তৈরি ও প্রকাশ & \code{PostCreator.jsx}, \code{posts.py}, \code{facebook.py}, \code{linkedin.py} & ফাতেমা (আমি) & মূল পোস্ট তৈরি ও প্রকাশনা ইঞ্জিন\\
+ড্যাশবোর্ড ও প্রোফাইল & \code{Dashboard.jsx}, \code{ProfileView.jsx}, \code{analytics.py} & হালিমা আফরোজ বর্ণা & প্রকাশিত পোস্টের পরিসংখ্যান দেখায়\\
+শিডিউলার ও ওয়ার্কার & \code{CalendarView.jsx}, \code{scheduler.py}, \code{post\_tasks.py} & মাহিনুর রহমান & শিডিউলড পোস্ট সময় হলে আমার \code{SocialPoster} চালায়\\
+অথ, সেটিংস ও ডিপ্লয় & \code{AuthView.jsx}, \code{SettingsView.jsx}, \code{App.jsx}, \code{login\_routes.py} & মো. মেহেদী হাসান & সংযুক্ত Facebook/LinkedIn টোকেন সরবরাহ করে\\
+\bottomrule
+\end{longtable}
+
+\sect{এখন পর্যন্ত সম্পন্ন কাজ (শুরু থেকে)}
+
+\subsection{পোস্ট তৈরি পেজ (PostCreator.jsx)}
+এই পেজে ব্যবহারকারী নতুন পোস্ট লেখেন, কোথায় যাবে বাছেন, চাইলে ছবি যোগ করেন এবং এখনই প্রকাশ বা পরে শিডিউল করেন।
+\begin{itemize}[noitemsep]
+  \item \textbf{প্ল্যাটফর্ম তালিকা:} প্রতিটির \code{key}, নাম, আইকন, রং ও সর্বোচ্চ অক্ষরসীমা (\code{maxChars}) আছে। সীমা: Facebook ৬৩২০৬, LinkedIn ৩০০০ অক্ষর। (কোডে Twitter ২৮০ ও Instagram ২২০০ সীমাও আছে, তবে এগুলো পরিধির বাইরে।) অক্ষরসীমা পার হলে পোস্ট আটকে ব্যবহারকারীকে জানানো হয়।
+  \item \textbf{লেখার ঘর:} \code{postContent} স্টেটে কনটেন্ট থাকে।
+  \item \textbf{ছবি যোগ:} \code{mediaFile} স্টেটে ফাইল ও \code{mediaPreview}-তে প্রিভিউ থাকে।
+  \item \textbf{সংযোগ যাচাই:} পেজ খুললে ব্যাকএন্ড থেকে কোন প্ল্যাটফর্ম সংযুক্ত তা আনা হয় (\code{connections}, \code{loadingConn})। সংযুক্ত নয় এমন প্ল্যাটফর্মে পোস্ট করতে গেলে সেটিংসে যেতে বলা হয়।
+  \item \textbf{শিডিউল:} \code{scheduleDate} ও \code{scheduleTime} দিলে পোস্ট শিডিউল হয়; \code{toYYYYMMDD} সহায়ক ফাংশন তারিখ ব্যাকএন্ডের প্রত্যাশিত \code{YYYY-MM-DD} রূপে আনে।
+  \item \textbf{পোস্টিং অবস্থা:} \code{posting} স্টেট জমা দেওয়ার সময় বোতাম নিষ্ক্রিয় করে ডাবল-ক্লিক ঠেকায়।
+  \item \textbf{পেজ নেভিগেশন:} \code{setNav} ও \code{refreshScheduledPosts} প্রপস দিয়ে সফল হলে শিডিউলার পেজে নেওয়া ও তালিকা হালনাগাদ করা হয়।
+\end{itemize}
+
+\subsection{পোস্ট API (posts.py)}
+রাউটারটি \code{/api/posts}-এর অধীনে। প্রতিটি endpoint লগইন করা ব্যবহারকারীর JWT যাচাই করে।
+\begin{longtable}{p{2cm} p{3.8cm} p{9cm}}
+\toprule
+\textbf{মেথড} & \textbf{পথ} & \textbf{কাজ}\\ \midrule
+\endhead
+POST & \code{/create} & নতুন পোস্ট তৈরি: তাৎক্ষণিক হলে সঙ্গে সঙ্গে প্রকাশের চেষ্টা, শিডিউল হলে \code{scheduled} অবস্থায় সংরক্ষণ\\
+GET & \code{/my-posts} & নিজের সব পোস্ট ফেরত দেয়\\
+DELETE & \code{/\{post\_id\}} & নিজের পোস্ট মুছে ফেলে (অন্যের পোস্ট নয়)\\
+GET & \code{/protected-test} & অথ ঠিক চলছে কিনা পরীক্ষার জন্য\\
+\bottomrule
+\end{longtable}
+\paragraph{\code{/create}-এর ভেতরের যুক্তি।}
+\begin{enumerate}[noitemsep]
+  \item কনটেন্ট ও প্ল্যাটফর্ম তালিকা নেওয়া হয়।
+  \item শিডিউল না থাকলে স্ট্যাটাস \code{published}, থাকলে \code{scheduled}।
+  \item তাৎক্ষণিক প্রকাশের ক্ষেত্রে Facebook Graph API (\code{/me/accounts}) থেকে ব্যবহারকারীর পেজ ও টোকেন খোঁজা হয়।
+  \item প্ল্যাটফর্মগুলোতে প্রকাশের ফলাফল (\code{publish\_results}) ও কোথায় পোস্ট হলো (\code{posted\_to}) সংগ্রহ করা হয়।
+  \item কোথাও না গেলে স্ট্যাটাস \code{failed} হয় ও ত্রুটি সংরক্ষিত থাকে।
+  \item সবশেষে সব তথ্য Firestore-এর \code{posts} কালেকশনে লেখা হয়।
+\end{enumerate}
+
+\subsection{সরাসরি প্রকাশ (social\_post.py)}
+\code{POST /api/publish} ছবিসহ ফর্ম-ডেটা নিয়ে কাজ করে, ব্যবহারকারীর টোকেন Firestore-এর \code{users} ডকুমেন্ট থেকে সংগ্রহ করে এবং প্রকাশনা সার্ভিস ডাকে। অন্তত একটি প্ল্যাটফর্মে গেলে স্ট্যাটাস \code{published}, নইলে \code{failed}।
+
+\subsection{প্রকাশনা সার্ভিস}
+\paragraph{unified\_post\_service.py।} \code{normalize\_platforms} ছোট নাম বা সংক্ষিপ্ত রূপকে স্ট্যান্ডার্ড নামে বদলায় (যেমন ``fb''$\rightarrow$``facebook'', ``li''$\rightarrow$``linkedin''), ছোট-বড় হাতের অক্ষর ও ফাঁকা জায়গা উপেক্ষা করে এবং অচেনা নাম বাদ দেয়। \code{publish\_to\_platforms} প্রতিটি প্ল্যাটফর্মের জন্য আলাদা সার্ভিস ডাকে ও প্রতিটির ফলাফল আলাদা রাখে, তাই একটি ব্যর্থ হলেও অন্যটি চলে। Facebook সংযুক্ত না থাকলে স্পষ্ট বার্তা দেয়: ``Facebook not connected. Please connect Facebook in Settings.''
+
+\paragraph{facebook.py।} \code{FacebookService} Graph API v17.0 ব্যবহার করে। \code{post\_text(page\_id, message, user\_fb\_token)} পেজে টেক্সট এবং \code{post\_image(...)} ছবিসহ পোস্ট করে।
+
+\paragraph{linkedin.py।} \code{LinkedInService} LinkedIn UGC Posts API ব্যবহার করে।
+\begin{itemize}[noitemsep]
+  \item \textbf{টেক্সট পোস্ট:} \code{/ugcPosts}-এ JSON পাঠায়, দৃশ্যমানতা \code{PUBLIC}। সফল হলে \code{post\_urn} ফেরত, ব্যর্থ হলে স্ট্যাটাস কোড ও ত্রুটি।
+  \item \textbf{ছবি পোস্ট (৩ ধাপ):} (১) \code{registerUpload} দিয়ে আপলোড ঠিকানা নেওয়া; (২) ছবির বাইট আপলোড; (৩) \code{ugcPosts}-এ ছবির \code{asset\_urn} সহ প্রকাশ। কোনো ধাপ ব্যর্থ হলে কোন ধাপে ব্যর্থ (\code{stage}) তা জানানো হয়।
+\end{itemize}
+
+\sect{ডেটা প্রবাহ}
+\begin{enumerate}[noitemsep]
+  \item ব্যবহারকারী পেজে কনটেন্ট, প্ল্যাটফর্ম ও (ঐচ্ছিক) ছবি ঠিক করে ``Post'' চাপেন।
+  \item ফ্রন্টএন্ড \code{/api/posts/create}-এ পাঠায়।
+  \item ব্যাকএন্ড টোকেন নিয়ে \code{unified\_post\_service}-কে ডাকে।
+  \item সার্ভিস Facebook/LinkedIn API কল করে ফলাফল ফেরত দেয়।
+  \item ফলাফলসহ পোস্ট Firestore-এ সংরক্ষিত হয়, ড্যাশবোর্ড ও শিডিউলারে দেখা যায়।
+\end{enumerate}
+
+\sect{ইউনিট টেস্ট}
+GeeksforGeeks গাইড অনুযায়ী \code{unittest} ও \code{mock} ব্যবহার করা হয়েছে। বাইরের LinkedIn API সত্যিকারে ডাকা হয় না, মক করা হয়, ফলে টেস্ট দ্রুত ও ইন্টারনেট ছাড়া চলে। ফাইল: \code{tests/Fatem/test\_publishing.py}।
+\begin{longtable}{p{0.8cm} p{4.2cm} p{4.5cm} p{5cm}}
+\toprule
+\textbf{\#} & \textbf{টেস্ট কেস} & \textbf{ইনপুট} & \textbf{প্রত্যাশিত ফল}\\ \midrule
+\endhead
+১ & নামের সংক্ষিপ্ত রূপ ও ছোট-বড় হাতের অক্ষর & \code{[" FB ", "Li"]} & \code{["facebook", "linkedin"]}\\
+২ & Facebook সংযুক্ত নেই & \code{["facebook"]}, টোকেন ফাঁকা & সফল নয়, ``not connected'' বার্তা\\
+৩ & LinkedIn সফল (মক) & HTTP ২০১ ও id & সফল, \code{post\_urn} ফেরত\\
+৪ & LinkedIn ত্রুটি (মক) & HTTP ৪০১ & সফল নয়, স্ট্যাটাস ৪০১\\
+\bottomrule
+\end{longtable}
+\begin{verbatim}
+python -m unittest tests.Fatem.test_publishing -v
+\end{verbatim}
+ফলাফল: ৪টির সবকটি পাস করেছে।
+
+\sect{Jira ট্র্যাকিং}
+Epic: \textbf{E2 Create Post and Publishing}।
+\begin{longtable}{p{2.2cm} p{8cm} p{1.5cm} p{2.5cm}}
+\toprule
+\textbf{ইস্যু} & \textbf{কাজ} & \textbf{SP} & \textbf{অবস্থা}\\ \midrule
+\endhead
+SCRUM-14 & Post Creator UI & 3 & সম্পন্ন\\
+SCRUM-15 & Facebook and LinkedIn text and image post & 5 & সম্পন্ন\\
+SCRUM-16 & Post list and delete & 2 & সম্পন্ন\\
+SCRUM-30 & Remove mock-success fallbacks, return real errors & 5 & বাকি (Sprint 1)\\
+SCRUM-31 & AI caption, hashtag and sentiment & 8 & বাকি (Sprint 1)\\
+SCRUM-41 & Video and multi-image post & 8 & বাকি (Sprint 2)\\
+SCRUM-42 & LinkedIn /rest/posts API and Company Page & 8 & বাকি (Sprint 2)\\
+SCRUM-43 & Tests: Create Post & 5 & বাকি (Sprint 2)\\
+\bottomrule
+\end{longtable}
+সম্পন্ন: ১০ স্টোরি পয়েন্ট; বাকি: ৩৪।
+
+\sect{সীমাবদ্ধতা ও বাকি কাজ}
+\begin{itemize}[noitemsep]
+  \item \textbf{গুরুত্বপূর্ণ ত্রুটি:} টোকেন না থাকলে LinkedIn ও Facebook সার্ভিস ভুয়া সাফল্য (\code{"mock": True, "success": True}) ফেরত দেয়। ফলে পোস্ট আসলে না গেলেও ``প্রকাশিত'' দেখাতে পারে। এটি ঠিক করে প্রকৃত ত্রুটি ফেরত দেওয়া সবচেয়ে জরুরি (SCRUM-30)।
+  \item AI ক্যাপশন, হ্যাশট্যাগ ও সেন্টিমেন্ট বিশ্লেষণ এখনো বাস্তবায়ন হয়নি।
+  \item ভিডিও ও একাধিক ছবির পোস্ট নেই; ছবির আপলোড টাইমআউট ১৫ সেকেন্ড, বড় ছবির জন্য বাড়ানো দরকার।
+  \item LinkedIn-এর নতুন \code{/rest/posts} API ও Company Page-এ পোস্ট বাকি।
+  \item ড্রাফট ও টেমপ্লেট সুবিধা নেই।
+\end{itemize}
+
+\sect{উপসংহার}
+পোস্ট তৈরি পেজ, পোস্ট API এবং Facebook ও LinkedIn-এ প্রকাশের মূল কাজ সম্পন্ন হয়েছে ও ৪টি ইউনিট টেস্ট পাস করেছে। ভুয়া সাফল্য সরিয়ে প্রকৃত ত্রুটি ফেরত দেওয়া পরবর্তী গুরুত্বপূর্ণ পদক্ষেপ।
+\end{document}
